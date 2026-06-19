@@ -1,0 +1,275 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Теория вероятностей</title>
+
+<style>
+:root{
+    --bg:#222;
+    --text:#fff;
+    --card:#333;
+    --button:#4CAF50;
+}
+
+.light{
+    --bg:#f4f4f4;
+    --text:#111;
+    --card:#fff;
+}
+
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    text-align:center;
+    transition:.3s;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+    padding:20px;
+}
+
+button{
+    padding:12px 20px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:var(--button);
+    color:white;
+    font-size:16px;
+}
+
+.card{
+    background:var(--card);
+    border-radius:12px;
+    padding:15px;
+    margin-top:20px;
+}
+
+#display{
+    font-size:120px;
+    margin:30px;
+    min-height:140px;
+}
+
+.rolling{
+    animation:shake .5s infinite;
+}
+
+@keyframes shake{
+    0%{transform:rotate(0deg);}
+    25%{transform:rotate(15deg);}
+    50%{transform:rotate(-15deg);}
+    75%{transform:rotate(10deg);}
+    100%{transform:rotate(0deg);}
+}
+
+#history{
+    font-size:24px;
+    word-wrap:break-word;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎲 Теория вероятностей</h1>
+
+<button onclick="toggleTheme()">🌙 Сменить тему</button>
+
+<br><br>
+
+<button onclick="showDice()">🎲 Кубик</button>
+<button onclick="showCards()">🃏 Карты</button>
+
+<div id="display">⚀</div>
+
+<button id="actionButton" onclick="rollDice()">
+Бросить кубик
+</button>
+
+<div class="card">
+<h2>Всего экспериментов</h2>
+<p id="totalRolls">0</p>
+</div>
+
+<div class="card">
+<h2>Последние результаты</h2>
+<div id="history">Пока нет результатов</div>
+</div>
+
+<div class="card">
+<h2>Статистика кубика</h2>
+
+<p>⚀: <span id="s1">0</span></p>
+<p>⚁: <span id="s2">0</span></p>
+<p>⚂: <span id="s3">0</span></p>
+<p>⚃: <span id="s4">0</span></p>
+<p>⚄: <span id="s5">0</span></p>
+<p>⚅: <span id="s6">0</span></p>
+
+</div>
+
+</div>
+
+<script>
+
+const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+const suits = ["♠","♥","♦","♣"];
+
+const ranks = [
+"A","2","3","4","5","6","7",
+"8","9","10","J","Q","K"
+];
+
+let total = 0;
+let history = [];
+let stats = [0,0,0,0,0,0];
+
+function updateHistory(value){
+
+    total++;
+
+    history.unshift(value);
+
+    if(history.length > 10){
+        history.pop();
+    }
+
+    document.getElementById("totalRolls")
+        .textContent = total;
+
+    document.getElementById("history")
+        .textContent = history.join(" | ");
+}
+
+function showDice(){
+
+    document.getElementById("display")
+        .style.fontSize = "120px";
+
+    document.getElementById("display")
+        .textContent = "⚀";
+
+    document.getElementById("actionButton")
+        .textContent = "Бросить кубик";
+
+    document.getElementById("actionButton")
+        .onclick = rollDice;
+}
+
+function showCards(){
+
+    document.getElementById("display")
+        .style.fontSize = "80px";
+
+    document.getElementById("display")
+        .textContent = "🂠";
+
+    document.getElementById("actionButton")
+        .textContent = "Вытянуть карту";
+
+    document.getElementById("actionButton")
+        .onclick = drawCard;
+}
+
+function rollDice(){
+
+    const display =
+        document.getElementById("display");
+
+    display.classList.add("rolling");
+
+    const anim = setInterval(() => {
+
+        display.textContent =
+            faces[Math.floor(Math.random()*6)];
+
+    },80);
+
+    setTimeout(() => {
+
+        clearInterval(anim);
+
+        const result =
+            Math.floor(Math.random()*6);
+
+        display.textContent =
+            faces[result];
+
+        display.classList.remove("rolling");
+
+        stats[result]++;
+
+        for(let i=0;i<6;i++){
+            document.getElementById(
+                "s"+(i+1)
+            ).textContent = stats[i];
+        }
+
+        updateHistory(faces[result]);
+
+    },1200);
+}
+
+function drawCard(){
+
+    const display =
+        document.getElementById("display");
+
+    display.classList.add("rolling");
+
+    const anim = setInterval(() => {
+
+        const suit =
+            suits[Math.floor(Math.random()*4)];
+
+        const rank =
+            ranks[Math.floor(Math.random()*13)];
+
+        display.textContent =
+            rank + suit;
+
+    },80);
+
+    setTimeout(() => {
+
+        clearInterval(anim);
+
+        const suit =
+            suits[Math.floor(Math.random()*4)];
+
+        const rank =
+            ranks[Math.floor(Math.random()*13)];
+
+        const card =
+            rank + suit;
+
+        display.textContent = card;
+
+        display.classList.remove("rolling");
+
+        updateHistory(card);
+
+    },1200);
+}
+
+function toggleTheme(){
+    document.body.classList.toggle("light");
+}
+
+</script>
+
+</body>
+</html>
+```
